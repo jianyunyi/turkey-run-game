@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="A sunset sprint for one very determined turkey. Jump, glide, slide, and collect corn in Turkey Run — The Great Escape, an entirely offline canvas runner.">
+    <meta name="theme-color" content="#2b1a12">
+    <title>Turkey Run — The Great Escape</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false">
+            <path d="M23 29C12 32 3 25 5 19c2-4 7-2 10 2C6 12 10 5 15 8c4 2 5 7 6 12C18 8 23 2 27 6c3 3 1 10-2 16 7-10 13-9 14-4 1 5-6 10-12 12" fill="#D1603D" stroke="#33231A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M11 22l8 4M15 12l7 12M26 10l-2 13M35 19l-9 8" stroke="#FFE3B3" stroke-width="1.6" stroke-linecap="round"/>
+            <ellipse cx="25" cy="30" rx="11" ry="8" fill="#8C2F1F"/>
+            <path d="M20 29c2-3 6-3 8 0-1 5-6 7-9 3" fill="#B3402A"/>
+            <path d="M29 30V19c0-4 3-6 6-5 4 1 4 7 1 9v7" fill="#E9A13B"/>
+            <path d="M37 18l6 3-6 2" fill="#FFE3B3" stroke="#33231A" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M35 23c3 1 4 5 2 6-2 1-3-3-2-6" fill="#B3402A"/>
+            <circle cx="35" cy="18.5" r="1.3" fill="#33231A"/>
+            <path d="M22 37l-1 6m-3 0h6m5-6 2 6m-2 0h6" stroke="#E9A13B" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div class="brand-copy">
+            <span class="brand-name">Turkey Run</span>
+            <span class="brand-tagline">The Great Escape</span>
+          </div>
+        </div>
+        <button id="mute-btn" class="btn ghost sound-button" type="button" aria-label="Toggle sound" aria-keyshortcuts="M">
+          Sound: on
+        </button>
+      </header>
+
+      <main class="stage" aria-label="Turkey Run game">
+        <div class="frame">
+          <canvas id="game" width="960" height="540" aria-label="Turkey Run: a side-scrolling farm escape" aria-describedby="game-controls">
+            Your browser needs canvas support to play Turkey Run. Use Space or the up arrow to jump, the down arrow or S to slide, P to pause, and M to mute.
+          </canvas>
+
+          <div id="hud" aria-label="Run statistics" hidden>
+            <div class="hud-group">
+              <div id="hud-score" class="hud-chip distance-chip">
+                <span class="hud-label">Distance</span>
+                <b id="score-val">0 m</b>
+              </div>
+              <div id="hud-corn" class="hud-chip corn-chip">
+                <span class="corn-dot" aria-hidden="true"></span>
+                <span class="sr-only">Corn collected:</span>
+                <b id="corn-val">0</b>
+              </div>
+              <div id="hud-hearts" class="hud-chip hearts-chip" role="group" aria-label="Health: three hearts; faded hearts are lost">
+                <span class="heart">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M12 21 3.5 12.6C-2.1 7 5.7-.7 12 5.6 18.3-.7 26.1 7 20.5 12.6Z" fill="currentColor"/>
+                  </svg>
+                </span>
+                <span class="heart">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M12 21 3.5 12.6C-2.1 7 5.7-.7 12 5.6 18.3-.7 26.1 7 20.5 12.6Z" fill="currentColor"/>
+                  </svg>
+                </span>
+                <span class="heart">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M12 21 3.5 12.6C-2.1 7 5.7-.7 12 5.6 18.3-.7 26.1 7 20.5 12.6Z" fill="currentColor"/>
+                  </svg>
+                </span>
+              </div>
+            </div>
+            <div class="hud-group hud-group-right">
+              <div id="hud-best" class="hud-chip best-chip">
+                <span class="hud-label">Best</span>
+                <b id="best-val">0 m</b>
+              </div>
+              <button id="pause-btn" class="btn pause-button" type="button" aria-label="Pause game" aria-keyshortcuts="P">II</button>
+            </div>
+          </div>
+
+          <section id="title-screen" class="overlay" aria-labelledby="game-title">
+            <div class="overlay-panel title-panel">
+              <div class="title-heading">
+                <h1 id="game-title">TURKEY RUN</h1>
+                <p class="subtitle">The Great Escape</p>
+              </div>
+              <p class="pitch">Outrun the farmer. Dodge the fences. Make it past Thanksgiving.</p>
+              <div class="overlay-actions">
+                <button id="play-btn" class="btn primary" type="button">Start running</button>
+              </div>
+              <p class="title-controls"><kbd>Space</kbd> / <kbd>↑</kbd> to jump <span class="control-separator" aria-hidden="true">·</span> <kbd>↓</kbd> / <kbd>S</kbd> to slide <span class="control-separator" aria-hidden="true">·</span> or tap either side</p>
+              <p class="tip">Tip: hold jump to glide.</p>
+            </div>
+          </section>
+
+          <section id="pause-screen" class="overlay" aria-labelledby="pause-title" hidden>
+            <div class="overlay-panel pause-panel">
+              <p class="eyebrow">Catch your breath</p>
+              <h2 id="pause-title">Paused</h2>
+              <p class="overlay-copy">Your great escape can wait a moment.</p>
+              <div class="overlay-actions action-stack">
+                <button id="resume-btn" class="btn primary" type="button">Keep running</button>
+                <button id="restart-btn-1" class="btn ghost" type="button">Restart</button>
+              </div>
+              <p class="tip pause-tip">Press <kbd>P</kbd> to get back to the getaway.</p>
+            </div>
+          </section>
+
+          <section id="over-screen" class="overlay" aria-labelledby="over-title" hidden>
+            <div class="overlay-panel over-panel">
+              <p class="eyebrow">So close to freedom</p>
+              <h2 id="over-title">Caught!</h2>
+              <p class="overlay-copy">A brave bird always has another run in it.</p>
+              <dl class="final-stats" aria-label="Run results">
+                <div class="stat-row">
+                  <dt>Distance</dt>
+                  <dd><b id="final-score">0 m</b></dd>
+                </div>
+                <div class="stat-row">
+                  <dt><span class="corn-dot" aria-hidden="true"></span> Corn collected</dt>
+                  <dd><b id="final-corn">0</b></dd>
+                </div>
+                <div class="stat-row best-stat">
+                  <dt>Best run</dt>
+                  <dd class="best-result">
+                    <span id="new-best" class="new-best" hidden>New best!</span>
+                    <b id="final-best">0 m</b>
+                  </dd>
+                </div>
+              </dl>
+              <div class="overlay-actions">
+                <button id="again-btn" class="btn primary" type="button">Run again</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside id="game-controls" class="howto" aria-label="How to play">
+          <div class="howto-item jump-control">
+            <span class="key-group"><kbd>Space</kbd> / <kbd>↑</kbd> / <kbd class="touch-key">tap right</kbd></span>
+            <span class="control-description">— <strong>Jump</strong> <span class="control-detail">(twice = double jump, hold = glide)</span></span>
+          </div>
+          <div class="howto-item duck-control">
+            <span class="key-group"><kbd>↓</kbd> / <kbd>S</kbd> / <kbd class="touch-key">tap left</kbd></span>
+            <span class="control-description">— <strong>Duck &amp; slide</strong></span>
+          </div>
+          <div class="howto-item compact-control">
+            <kbd>P</kbd><span class="control-description">— <strong>Pause</strong></span>
+          </div>
+          <div class="howto-item compact-control">
+            <kbd>M</kbd><span class="control-description">— <strong>Mute</strong></span>
+          </div>
+        </aside>
+      </main>
+
+      <footer class="site-footer">
+        <span class="footer-rule" aria-hidden="true"></span>
+        <p>Built with canvas — no assets, no downloads. Your best run is saved on this device.</p>
+      </footer>
+    </div>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>
